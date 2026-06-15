@@ -1,0 +1,26 @@
+[Unit]
+Description=MiMo Local Proxy - OpenAI Compatible API
+After=network.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=mimo
+Group=mimo
+WorkingDirectory=/opt/mimo-local-proxy
+ExecStartPre=/usr/bin/bash -c 'mimo serve --port 18080 --hostname 127.0.0.1 &'
+ExecStart=/usr/bin/node /opt/mimo-local-proxy/server.mjs
+Restart=on-failure
+RestartSec=5
+Environment=PROXY_PORT=9100
+Environment=MIMO_SERVE_URL=http://127.0.0.1:18080
+Environment=NODE_ENV=production
+
+# Security hardening
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/mimo-local-proxy
+
+[Install]
+WantedBy=multi-user.target

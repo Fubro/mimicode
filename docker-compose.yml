@@ -1,0 +1,19 @@
+services:
+  mimo-proxy:
+    build:
+      context: .
+      dockerfile: Docker/Dockerfile
+    ports:
+      - "${PROXY_PORT:-9100}:9100"
+    environment:
+      - PROXY_PORT=9100
+      - MIMO_SERVE_URL=http://127.0.0.1:18080
+      - PROXY_KEY=${PROXY_KEY:-}
+      - MODEL_NAME=${MODEL_NAME:-mimo-auto}
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9100/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
